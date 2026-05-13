@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoSignal Pro - Real Trading Signals</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d9ff;
+            --primary-dark: #00a8cc;
+            --secondary: #ff006e;
+            --accent: #fb5607;
+            --success: #06ffa5;
+            --danger: #ff0000;
+            --bg-dark: #0a0e27;
+            --bg-card: #1a1f3a;
+            --bg-hover: #252d4d;
+            --text-primary: #e0e0e0;
+            --text-secondary: #8a92a6;
+            --border: #2d3561;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #0f1430 100%);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 217, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 110, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: gradientShift 15s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            margin-bottom: 3rem;
+            animation: slideDown 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--primary);
+        }
+
+        .stat-value.positive { color: var(--success); }
+        .stat-value.negative { color: var(--danger); }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            background: rgba(6, 255, 165, 0.1);
+            border: 1px solid var(--success);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--success);
+            margin-bottom: 1.5rem;
+        }
+
+        .status-badge.loading {
+            background: rgba(0, 217, 255, 0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .status-badge.error {
+            background: rgba(255, 0, 0, 0.1);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        select, input {
+            padding: 0.8rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:hover, input:hover {
+            border-color: var(--primary);
+            background: var(--bg-hover);
+        }
+
+        button {
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 217, 255, 0.4);
+        }
+
+        button.loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        button.loading .spinner {
+            display: inline-block;
+            animation: spin 0.6s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        .signals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.8s ease 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .signal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .signal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 217, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .signal-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 217, 255, 0.2);
+        }
+
+        .signal-card:hover::before {
+            left: 100%;
+        }
+
+        .signal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+            gap: 1rem;
+        }
+
+        .pair {
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .signal-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .badge-buy {
+            background: rgba(6, 255, 165, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .badge-sell {
+            background: rgba(255, 0, 110, 0.2);
+            color: var(--secondary);
+            border: 1px solid var(--secondary);
+        }
+
+        .badge-neutral {
+            background: rgba(138, 146, 166, 0.2);
+            color: var(--text-secondary);
+            border: 1px solid var(--text-secondary);
+        }
+
+        .signal-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .detail-value.price { color: var(--primary); }
+
+        .signal-strength {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .strength-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .strength-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-hover);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .loading-message {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid var(--danger);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--danger);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            animation: fadeIn 0.8s ease 0.6s both;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        footer a:hover {
+            color: var(--secondary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .header-stats {
+                gap: 1rem;
+            }
+
+            .signals-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="logo">⚡ CryptoSignal Pro</div>
+                <div class="header-stats">
+                    <div class="stat">
+                        <span class="stat-label">Active Signals</span>
+                        <span class="stat-value" id="activeSignals">--</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Buy Signals</span>
+                        <span class="stat-value positive" id="buyCount">--</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Last Update</span>
+                        <span class="stat-value" id="lastUpdate">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <h1>Real-Time Futures Trading Signals</h1>
+            <p class="subtitle">Live technical analysis powered by Binance API</p>
+            <div class="status-badge loading" id="statusBadge">
+                <span class="status-dot"></span>
+                <span>Fetching real Binance data...</span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <button id="refreshBtn" onclick="refreshSignals()">🔄 Refresh Signals</button>
+            <button id="autoRefreshBtn" onclick="toggleAutoRefresh()">⏱️ Auto-Refresh: OFF</button>
+        </div>
+
+        <div id="errorContainer"></div>
+        <div class="signals-grid" id="signalsContainer">
+            <div class="loading-message">
+                <div class="loading-spinner"></div>
+                <p>Fetching real trading signals from Binance...</p>
+                <p style="font-size: 0.85rem; margin-top: 1rem; color: var(--text-secondary);">This may take 10-30 seconds as we analyze real market data</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>⚠️ <strong>Disclaimer:</strong> Signals are based on technical analysis of real Binance data. Always conduct your own research and manage risk properly. Past performance doesn't guarantee future results.</p>
+            <p style="margin-top: 1rem;">🚀 Real-time data | 📊 Technical Analysis | 💙 Open Source | <a href="https://github.com" target="_blank">GitHub</a></p>
+        </footer>
+    </div>
+
+    <script src="signal-generator.js"></script>
+    <script>
+        // Initialize
+        let signalGenerator = new SignalGenerator();
+        let signals = [];
+        let autoRefreshInterval = null;
+        let autoRefreshEnabled = false;
+
+        // Generate signals on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshSignals();
+        });
+
+        async function refreshSignals() {
+            const btn = document.getElementById('refreshBtn');
+            const statusBadge = document.getElementById('statusBadge');
+            
+            btn.classList.add('loading');
+            btn.innerHTML = '<span class="spinner">⟳</span> Refreshing...';
+            statusBadge.className = 'status-badge loading';
+            statusBadge.innerHTML = '<span class="status-dot"></span><span>Fetching data...</span>';
+
+            try {
+                signals = await signalGenerator.generateAllSignals();
+                
+                if (signals.length === 0) {
+                    showError('⚠️ No signals generated. Please check your internet connection and try again.');
+                    statusBadge.className = 'status-badge error';
+                    statusBadge.innerHTML = '<span class="status-dot"></span><span>Connection Error</span>';
+                } else {
+                    renderSignals();
+                    updateStats();
+                    
+                    statusBadge.className = 'status-badge';
+                    statusBadge.style.background = 'rgba(6, 255, 165, 0.1)';
+                    statusBadge.style.borderColor = 'var(--success)';
+                    statusBadge.style.color = 'var(--success)';
+                    statusBadge.innerHTML = '<span class="status-dot"></span><span>Live Data - Updated just now</span>';
+                }
+            } catch (error) {
+                console.error('Error generating signals:', error);
+                showError(`❌ Error: ${error.message}`);
+                statusBadge.className = 'status-badge error';
+                statusBadge.innerHTML = '<span class="status-dot"></span><span>Error</span>';
+            } finally {
+                btn.classList.remove('loading');
+                btn.innerHTML = '🔄 Refresh Signals';
+                document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+            }
+        }
+
+        function renderSignals() {
+            const container = document.getElementById('signalsContainer');
+            
+            if (signals.length === 0) {
+                container.innerHTML = '<div class="loading-message">No signals available</div>';
+                return;
+            }
+
+            container.innerHTML = signals.map(signal => `
+                <div class="signal-card">
+                    <div class="signal-header">
+                        <div>
+                            <div class="pair">${signal.symbol}</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">$${signal.price}</div>
+                        </div>
+                        <span class="signal-badge ${getBadgeClass(signal.signal)}">${signal.signal}</span>
+                    </div>
+
+                    <div class="signal-details">
+                        <div class="detail-item">
+                            <span class="detail-label">24h Change</span>
+                            <span class="detail-value ${signal.change >= 0 ? '' : 'danger'}" style="color: ${signal.change >= 0 ? 'var(--success)' : 'var(--danger)'}">
+                                ${signal.change >= 0 ? '+' : ''}${signal.change}%
+                            </span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Entry Price</span>
+                            <span class="detail-value price">$${signal.entryPrice}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Target</span>
+                            <span class="detail-value" style="color: var(--success);">$${signal.target}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Stop Loss</span>
+                            <span class="detail-value" style="color: var(--danger);">$${signal.stopLoss}</span>
+                        </div>
+                    </div>
+
+                    <div class="signal-strength">
+                        <div class="strength-label">Signal Strength: ${signal.strength}%</div>
+                        <div class="strength-bar">
+                            <div class="strength-fill" style="width: ${signal.strength}%"></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.85rem;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; color: var(--text-secondary);">
+                            <div>RSI: <strong style="color: var(--primary);">${signal.indicators.rsi}</strong></div>
+                            <div>Stochastic: <strong style="color: var(--primary);">${signal.indicators.stochastic}%</strong></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getBadgeClass(signal) {
+            if (signal === 'BUY') return 'badge-buy';
+            if (signal === 'SELL') return 'badge-sell';
+            return 'badge-neutral';
+        }
+
+        function updateStats() {
+            const buySignals = signals.filter(s => s.signal === 'BUY').length;
+            document.getElementById('activeSignals').textContent = signals.length;
+            document.getElementById('buyCount').textContent = buySignals;
+        }
+
+        function showError(message) {
+            const container = document.getElementById('errorContainer');
+            container.innerHTML = `<div class="error-message">${message}</div>`;
+        }
+
+        function toggleAutoRefresh() {
+            const btn = document.getElementById('autoRefreshBtn');
+            autoRefreshEnabled = !autoRefreshEnabled;
+
+            if (autoRefreshEnabled) {
+                btn.textContent = '⏱️ Auto-Refresh: ON (every 5 min)';
+                btn.style.background = 'linear-gradient(135deg, var(--success), var(--primary))';
+                autoRefreshInterval = setInterval(refreshSignals, 300000); // 5 minutes
+            } else {
+                btn.textContent = '⏱️ Auto-Refresh: OFF';
+                btn.style.background = 'linear-gradient(135deg, var(--primary), var(--primary-dark))';
+                if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+            }
+        }
+    </script>
+</body>
+</html>
